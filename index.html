@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tabú de la Comida</title>
+    
+    <style>
+        /* Estilo general de la página */
+        body {
+            background-color: #121212; /* Fondo oscuro más profundo */
+            color: #e0e0e0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            margin: 0;
+            padding: 20px;
+            box-sizing: border-box;
+        }
+
+        /* Título principal */
+        h1 {
+            font-size: 2.8em;
+            color: #ffffff;
+            margin-bottom: 25px;
+            text-shadow: 0 0 10px rgba(255, 255, 255, 0.1);
+        }
+        
+        /* Contenedor de la tarjeta para centrarla y darle un tamaño máximo */
+        .card-container {
+            width: 100%;
+            max-width: 420px; /* Ancho máximo de la tarjeta */
+            margin-bottom: 30px;
+        }
+
+        /* 1. DISEÑO DE LA TARJETA COMO UNA TABLA */
+        /* La tarjeta principal ahora usa flexbox para organizar las filas verticalmente */
+        #game-card {
+            background-color: #1e1e1e;
+            border-radius: 20px;
+            overflow: hidden; /* Asegura que el contenido respete los bordes redondeados */
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+            border: 1px solid #333;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* Fila 1: Nombre del alimento */
+        .card-row-name {
+            padding: 20px;
+            background-color: #252525;
+        }
+        
+        #food-name {
+            font-size: 1.8em;
+            margin: 0;
+            color: #bb86fc; /* Color violeta para destacar */
+            text-align: center;
+            font-weight: bold;
+            text-transform: uppercase; /* Texto en mayúsculas */
+        }
+        
+        /* Fila 2: Imagen del alimento */
+        .card-row-image {
+            line-height: 0; /* Elimina espacio extra debajo de la imagen */
+        }
+
+        /* 2. TAMAÑO DE IMÁGENES UNIFICADO */
+        #food-image {
+            width: 100%;
+            height: 260px; /* Altura fija para todas las imágenes */
+            object-fit: cover; /* Mantiene la proporción sin deformar la imagen */
+            border: none;
+        }
+        
+        /* Fila 3: Palabras prohibidas */
+        .card-row-taboo {
+            padding: 20px;
+            background-color: #252525;
+            text-align: center;
+        }
+
+        .card-row-taboo p {
+            margin: 0 0 12px 0;
+            font-weight: bold;
+            color: #cf6679; /* Color rojo claro para el texto "Prohibido" */
+            font-size: 1.1em;
+        }
+        
+        #taboo-words {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+            display: flex;
+            justify-content: center;
+            gap: 10px; /* Espacio entre las palabras */
+        }
+
+        #taboo-words li {
+            background-color: #cf6679;
+            color: #121212;
+            padding: 8px 15px;
+            border-radius: 50px; /* Forma de píldora */
+            font-size: 1.1em;
+            font-weight: 600;
+        }
+
+        /* 3. DISEÑO DE BOTÓN MÁS BONITO */
+        #next-card-btn {
+            padding: 15px 35px;
+            font-size: 1.1em;
+            font-weight: bold;
+            color: #ffffff;
+            /* Fondo con gradiente lineal */
+            background: linear-gradient(45deg, #bb86fc, #6200ee);
+            border: none;
+            border-radius: 50px; /* Bordes redondeados para un look moderno */
+            cursor: pointer;
+            /* Sombra para dar profundidad */
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.4);
+            transition: all 0.3s ease; /* Transición suave para todos los efectos */
+        }
+
+        /* Efecto al pasar el ratón: el botón se eleva y el gradiente cambia */
+        #next-card-btn:hover {
+            transform: translateY(-3px); /* Eleva el botón */
+            box-shadow: 0 8px 25px rgba(187, 134, 252, 0.4); /* Sombra más pronunciada y con color */
+            background: linear-gradient(45deg, #d0aaff, #7f39fb);
+        }
+
+    </style>
+</head>
+<body>
+
+    <h1>Tabú de la comida</h1>
+
+    <div class="card-container">
+        <div id="game-card">
+            <div class="card-row-name">
+                <h2 id="food-name"></h2>
+            </div>
+            
+            <div class="card-row-image">
+                <img id="food-image" src="" alt="Imagen de comida">
+            </div>
+
+            <div class="card-row-taboo">
+                <p>PALABRAS PROHIBIDAS</p>
+                <ul id="taboo-words">
+                    </ul>
+            </div>
+        </div>
+    </div>
+
+    <button id="next-card-btn">Siguiente Tarjeta</button>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const foodData = [
+                { name: "Embutido", imageUrl: "https://media.cntraveler.com/photos/55d334b8c47ae13868ae6a91/16:9/w_1280,c_limit/chi-spacca-cured-meats-cr-courtesy.jpg", tabooWords: ["Chorizo", "Jamón", "Carne"] },
+                { name: "Pescado", imageUrl: "https://th.bing.com/th/id/R.294d10b6e715a744287e6444ca710b3e?rik=eQNwNpqNJOv1Tg&pid=ImgRaw&r=0", tabooWords: ["Mar", "Agua", "Pez"] },
+                { name: "Carne", imageUrl: "https://www.latuaspesa.com/photo/2020/06/17/17/category/raw/carne.jpg", tabooWords: ["Animal", "Ternera", "Rojo"] },
+                { name: "Fruta", imageUrl: "https://upload.wikimedia.org/wikipedia/commons/2/2f/Culinary_fruits_front_view.jpg", tabooWords: ["Dulce", "Sano", "Postre"] },
+                { name: "Marisco", imageUrl: "https://mariskito.com/blog/wp-content/uploads/2016/02/mariscada1.jpg", tabooWords: ["Pulpo", "Gamba", "Océano"] },
+                { name: "Queso", imageUrl: "https://bunkerhillcheese.com/wp-content/uploads/bf-how-well-you-know-cheese.jpg", tabooWords: ["Leche", "Vaca", "Amarillo"] },
+                { name: "Cereales", imageUrl: "https://th.bing.com/th/id/R.3c78ccfbfb900d9ac40f9f20029a7e01?rik=Fz81R2baiZiNlA&pid=ImgRaw&r=0", tabooWords: ["Desayuno", "Grano", "Leche"] },
+                { name: "Verduras", imageUrl: "https://tse1.mm.bing.net/th/id/OIP.gYckggJjpXobkxZTCi42awHaE8?rs=1&pid=ImgDetMain&o=7&rm=3", tabooWords: ["Patata", "Verde", "Saludable"] },
+                { name: "Paraguayo", imageUrl: "https://th.bing.com/th/id/R.7f223df7c16964eb0604bf6afa2ce241?rik=oH7Mf%2fJL2H%2fhgA&pid=ImgRaw&r=0", tabooWords: ["Fruta", "Naranja", "Melocotón"] },
+                { name: "Lechuga", imageUrl: "https://www.65ymas.com/uploads/s1/38/42/11/bigstock-fresh-baby-cos-frillice-iceb-302911864.jpeg", tabooWords: ["Ensalada", "Verde", "Tomate"] },
+                { name: "Melón", imageUrl: "https://okdiario.com/img/recetas/2017/06/20/propiedades-de-melon.jpg", tabooWords: ["Fruta", "Verano", "Sandía"] },
+                { name: "Patata", imageUrl: "https://cdn0.bioenciclopedia.com/es/posts/0/9/3/patata_390_600.jpg", tabooWords: ["Verdura", "Freír", "Tortilla"] },
+                { name: "Cereza", imageUrl: "https://th.bing.com/th/id/R.ff0eb6b87858225f5dd7310705f2e8ce?rik=RxNkGhF6nIr6iw&pid=ImgRaw&r=0", tabooWords: ["Fruta", "Hueso", "Rojo"] },
+                { name: "Tomate", imageUrl: "https://th.bing.com/th/id/R.03c950bde87ff3e4f79f99097d173c4a?rik=kVFpLJnGvWCQ3Q&riu=http%3a%2f%2fwww.hortitecnews.com%2fwp-content%2fuploads%2f2016%2f05%2ffield_image_tomate_37.jpg&ehk=ReJGHSPo9UPeznF0Ou4dhtrUX32yv6GO5VAh52EVUNI%3d&risl=&pid=ImgRaw&r=0", tabooWords: ["Rojo", "Ensalada", "Kétchup"] },
+                { name: "Leche", imageUrl: "https://imagedelivery.net/X9PXW05EjhQlnmx27Gj20g/0798a27a-595a-469a-f218-4810ff855f00/ogimage", tabooWords: ["Vaca", "Blanco", "Bebida"] },
+                { name: "Yogur", imageUrl: "https://www.avogel.co.uk/images2018/May/yogurt-1200-630.jpg", tabooWords: ["Lácteo", "Blanco", "Postre"] },
+                { name: "Magdalena", imageUrl: "https://api.swissmilk.ch/wp-content/uploads/2024/01/LM200904_72_Linzer-Muffins-2560x1714.jpg", tabooWords: ["Bizcocho", "Desayuno", "Dulce"] },
+                { name: "Macarrones", imageUrl: "https://imagenes.20minutos.es/files/image_1920_1080/uploads/imagenes/2021/09/14/macarrones.jpeg", tabooWords: ["Pasta", "Tomate", "Queso"] },
+                { name: "Huevo", imageUrl: "https://www.infobae.com/new-resizer/5lqC6duW8bUvc_NX6zU9-iemxXs=/arc-anglerfish-arc2-prod-infobae/public/27HIZC22HVGVTIFRDKAKWIE7IY.jpg", tabooWords: ["Pollo", "Yema", "Blanco"] },
+                { name: "Arroz", imageUrl: "https://tse4.mm.bing.net/th/id/OIP.5EghUBssdMhN9fgyUE2A-wHaEl?w=1200&h=743&rs=1&pid=ImgDetMain&o=7&rm=3", tabooWords: ["Paella", "Grano", "Blanco"] },
+                { name: "Refresco", imageUrl: "https://d1h9svpkzsccua.cloudfront.net/wp-content/uploads/2020/07/14063012/Reasons-You-Should-Stop-Drinking-Soda-Now.jpg", tabooWords: ["Bebida", "Azúcar", "Gaseosa"] },
+                { name: "Miel", imageUrl: "https://www.puntarenasseoye.com/wp-content/uploads/2022/08/B350B3EA-9689-4349-89E3-A11B04DF8834.jpeg", tabooWords: ["Amarillo", "Dulce", "Abeja"] },
+                { name: "Frutos secos", imageUrl: "https://tse3.mm.bing.net/th/id/OIP.L6SBiyuLNC9CRU-fn08TvAHaFC?rs=1&pid=ImgDetMain&o=7&rm=3", tabooWords: ["Cáscara", "Nuez", "Almendra"] },
+                { name: "Guacamole", imageUrl: "https://images.services.kitchenstories.io/NznVX2qzNWGAYNn5wLfimsa1qPw=/1920x0/filters:quality(85)/images.kitchenstories.io/wagtailOriginalImages/R3086-photo-final-1-4x3_new.jpg", tabooWords: ["Aguacate", "Mexicano", "Nachos"] },
+                { name: "Nachos", imageUrl: "https://www.womansworld.com/wp-content/uploads/2023/03/Nachos-Topped-With-Ground-Meat.jpg", tabooWords: ["Guacamole", "México", "Queso"] },
+                { name: "Aguacate", imageUrl: "https://th.bing.com/th/id/R.efa6b47a13ce011fbb3ecedb807cca10?rik=A6vtnSjFGQXG0w&pid=ImgRaw&r=0", tabooWords: ["Guacamole", "Hueso", "Verde"] },
+                { name: "Cebolla", imageUrl: "https://tusuper.com.ar/image/cache/catalog/P2020/FyV/Cebolla-800x800.jpg", tabooWords: ["Llorar", "Ajo", "Verdura"] },
+                { name: "Ajo", imageUrl: "https://th.bing.com/th/id/R.5538cd49b0db2cb901081814ecaeb837?rik=B%2fatukpF0Q0L3A&pid=ImgRaw&r=0", tabooWords: ["Diente", "Blanco", "Vampiro"] },
+                { name: "Limón", imageUrl: "https://th.bing.com/th/id/R.4edd5dfc2a780c7bf74c4a5ec7552d86?rik=Yc69hts24Cclqg&pid=ImgRaw&r=0", tabooWords: ["Ácido", "Amarillo", "Exprimir"] },
+                { name: "Ensaladilla rusa", imageUrl: "https://th.bing.com/th/id/R.b8b9a85b036d05bbd354162e252491fa?rik=isvE%2bObZejOSdA&riu=http%3a%2f%2f4.bp.blogspot.com%2f-o-gt7O9P3Ps%2fV5Xd4VbLgmI%2fAAAAAAAACRE%2fh2opM-9nAuccELBazdgP8F4pSGXYPmSxACK4B%2fs1600%2fEnsaladilla-rusa.jpg&ehk=Jdf0TunVAg5GOC4QxmWJ2AXhVWutuQzlxCgypJuipyo%3d&risl=&pid=ImgRaw&r=0", tabooWords: ["Patata", "Mayonesa", "Atún"] },
+                { name: "Zanahoria", imageUrl: "https://media.restless.co.uk/uploads/2022/07/carrots.jpg", tabooWords: ["Naranja", "Conejo", "Vista"] },
+                { name: "Gazpacho", imageUrl: "https://tse1.mm.bing.net/th/id/OIP.YjXIm7Of8z7-AZ62f7S9jQHaE8?rs=1&pid=ImgDetMain&o=7&rm=3", tabooWords: ["Sopa", "Fría", "Tomate"] },
+                { name: "Tortilla de patatas", imageUrl: "https://tse4.mm.bing.net/th/id/OIP.fKk7Nt82NV9kvY9qdI8_pAHaE0?rs=1&pid=ImgDetMain&o=7&rm=3", tabooWords: ["Huevo", "Cebolla", "Freír"] },
+                { name: "Cocido", imageUrl: "https://th.bing.com/th/id/R.f368ff75f33853e6f536554183fdd6b2?rik=HOsO8OzACB810w&pid=ImgRaw&r=0", tabooWords: ["Garbanzos", "Sopa", "Puchero"] },
+                { name: "Tiramisú", imageUrl: "https://tse3.mm.bing.net/th/id/OIP.oHqqIvxbyogV_qXplm9PLwAAAA?rs=1&pid=ImgDetMain&o=7&rm=3", tabooWords: ["Postre", "Café", "Huevo"] },
+                { name: "Hamburguesa", imageUrl: "https://th.bing.com/th/id/R.f854e22535a1385dc8ffaec13052964e?rik=qCJ%2fmGckKU2gKA&riu=http%3a%2f%2fwww.steakburger.es%2fwp-content%2fuploads%2f2020%2f03%2fhamburguesa-gourmet.jpg&ehk=Rk70BHk5J7VBM%2bZ%2buKRBlXQTxkIKmfUjh7NsLx1fZR0%3d&risl=&pid=ImgRaw&r=0", tabooWords: ["Pan", "Carne", "Queso"] },
+                { name: "Mate", imageUrl: "https://www.mate-tee.de/images/Mate%20entha%CC%88lt%20alle%20lebensnotwendigen%20Vitamine%20.jpg", tabooWords: ["Argentina", "Yerba", "Infusión"] }
+            ];
+
+            const foodNameEl = document.getElementById('food-name');
+            const foodImageEl = document.getElementById('food-image');
+            const tabooWordsEl = document.getElementById('taboo-words');
+            const nextCardBtn = document.getElementById('next-card-btn');
+
+            let gameDeck = [...foodData];
+
+            const displayNewCard = () => {
+                if (gameDeck.length === 0) {
+                    gameDeck = [...foodData];
+                    alert("¡Has completado todas las tarjetas! El juego se reiniciará.");
+                }
+
+                const randomIndex = Math.floor(Math.random() * gameDeck.length);
+                const card = gameDeck.splice(randomIndex, 1)[0];
+
+                foodNameEl.textContent = card.name;
+                foodImageEl.src = card.imageUrl;
+                tabooWordsEl.innerHTML = '';
+
+                card.tabooWords.forEach(word => {
+                    const li = document.createElement('li');
+                    li.textContent = word;
+                    tabooWordsEl.appendChild(li);
+                });
+            };
+
+            nextCardBtn.addEventListener('click', displayNewCard);
+            displayNewCard();
+        });
+    </script>
+
+</body>
+</html>
